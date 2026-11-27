@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Niko AI</title>
+<style>
+:root{--bg:#fff;--fg:#14181c;--mut:#6b6361;--card:#efecea;--line:#d9d4d1;--acc:#2f5be7;--pan:#a09794;--nv:#0b2b45;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101113;--fg:#f1f1f1;--mut:#a39c99;--card:#1d1e21;--line:#34363a}}
+:root[data-theme="dark"]{--bg:#101113;--fg:#f1f1f1;--mut:#a39c99;--card:#1d1e21;--line:#34363a}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.v{display:none;position:fixed;inset:0;flex-direction:column}.v.on{display:flex}
+#splash{background:var(--nv);align-items:center;justify-content:center;color:#fff;z-index:5}
+.logo{width:150px;height:150px;perspective:700px}
+.logo svg{width:100%;height:100%;animation:spin 3.2s cubic-bezier(.6,0,.3,1) 1.2s both,glow 7s ease-in-out both}
+@keyframes spin{to{transform:rotateY(360deg)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 #2fbf5b00)}45%,65%{filter:drop-shadow(0 0 18px #7fe08a99)}}
+.leaf{animation:hop 1s ease-out 4.4s both;transform-origin:45px 50px}.drop{animation:hop 1s ease-out 4.7s both;transform-origin:36px 64px}
+@keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-9px)}65%{transform:translateY(2px)}100%{transform:translateY(0)}}
+#splash h1{margin:22px 0 0;font-size:26px;font-weight:600;letter-spacing:.5px;opacity:0;animation:fi 1s 2s forwards}
+@keyframes fi{to{opacity:1}}
+.spin{margin-top:34px;width:30px;height:30px;border:3px solid #ffffff33;border-top-color:#7fe08a;border-radius:50%;animation:rot .9s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+#login{align-items:center;justify-content:center;padding:24px;gap:14px;background:var(--bg)}
+#login .logo{width:84px;height:84px}#login .logo svg{animation:none}
+.box{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
+input{font:inherit;width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg)}
+.btn{padding:13px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600}
+.btn.g{background:var(--card);color:var(--fg);border:1.5px solid var(--line)}
+.mut{color:var(--mut);font-size:14px;text-align:center}
+:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+#app header{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ic{width:44px;height:44px;border-radius:50%;background:var(--pan);display:grid;place-items:center;color:#111;font-size:20px}
+#msgs{flex:1;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:82%;padding:10px 13px;border-radius:16px;line-height:1.45;white-space:pre-wrap}
+.m.u{align-self:flex-end;background:var(--acc);color:#fff}.m.n{align-self:flex-start;background:var(--card)}
+.empty{margin:auto;text-align:center;color:var(--mut)}
+.code{align-self:stretch;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#0f1114;color:#e8e8e8}.ch{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#25282d;font-size:13px}.ch button{padding:5px 12px;border-radius:8px;background:#3a3e45;color:#fff}.code pre{margin:0;padding:12px;overflow:auto;white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace}
+#bar{display:flex;align-items:center;gap:8px;margin:8px 12px 12px;padding:6px 8px;border:2px solid var(--fg);border-radius:14px}
+#bar input{border:0;background:none;padding:8px}
+#bar .s{width:40px;height:40px;flex:none;padding:0;border-radius:50%;background:var(--pan);color:#111;display:grid;place-items:center}#mic{width:40px;height:40px;flex:none;border-radius:8px;background:#222;color:#fff;display:grid;place-items:center}#plus{flex:none;display:grid;place-items:center;width:36px;height:36px}svg{display:block}.ic{flex:none}
+#ov{position:fixed;inset:0;background:#0008;display:none;z-index:6}#ov.on{display:block}
+#side{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:360px;background:#000;color:#fff;transform:translateX(-102%);transition:transform .25s;z-index:7;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#side.on{transform:none}
+#side .t{display:flex;justify-content:space-between;align-items:center;font-size:26px;user-select:none;-webkit-user-select:none}
+.mi{display:flex;align-items:center;gap:14px;padding:12px 4px;font-size:17px;width:100%;text-align:left}
+.mi i{width:36px;height:36px;border-radius:8px;background:#2b2b2d;display:grid;place-items:center;font-style:normal}
+#q{margin:6px 4px 10px;padding:10px 12px;border-radius:10px;background:#1a1a1c;font-size:14px}
+#q b{display:block;margin-bottom:6px;font-weight:500}.qb{height:9px;border-radius:5px;background:#333;overflow:hidden}#qf{height:100%;width:60%;transition:width .4s,background .4s}
+#hist{flex:1;border-top:1px solid #a39c99;margin-top:8px;padding-top:6px;overflow:auto;color:#cfc8c5;font-size:15px}
+#side .b{display:flex;justify-content:space-between;align-items:center}
+.new{background:var(--acc);color:#fff;border-radius:22px;padding:11px 18px;font-weight:600}
+#settings,#adminp{background:#000;color:#fff;overflow:auto;z-index:8;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 24px}
+.hd{display:flex;align-items:center;gap:14px;font-size:22px;padding:6px 0 14px}
+.grp{background:var(--pan);color:#141414;border-radius:16px;padding:6px 8px;margin-bottom:14px}
+.row{display:block;width:100%;text-align:left;padding:13px 10px;font-size:17px;border-bottom:1px solid #8a8180}.row:last-child{border:0}
+.row small{display:block;font-size:13px;opacity:.75}
+#adminp .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ab{background:#bcb4b1;color:#141414;border-radius:16px;padding:16px 10px;text-align:center;font-size:15px}
+.ab i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 8px;border-radius:50%;background:#9b9290;font-style:normal;font-size:22px}
+#sheet{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:#0009;z-index:10}#sheet.on{display:flex}
+#sc{width:100%;max-width:480px;background:var(--bg);color:var(--fg);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+#sc h3{margin:0 0 4px;font-size:19px}
+.pg{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.pg div{height:100%;width:0;background:#2fbf5b;transition:width .3s}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:88%;text-align:center}#toast.on{opacity:1}
+#ban{display:none;background:#b45309;color:#fff;text-align:center;padding:8px;font-size:14px}#ban.on{display:block}
+@media(prefers-reduced-motion:reduce){.logo svg,.leaf,.drop,#splash h1{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<section id="splash" class="v on">
+ <div class="logo" id="lg">
+  <svg viewBox="0 0 200 200" aria-label="Logo Niko">
+   <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8d91a"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00c853"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4dc1a"/><stop offset="1" stop-color="#2fbf5b"/></linearGradient>
+   </defs>
+   <rect x="38" y="52" width="32" height="112" rx="16" fill="url(#a)"/>
+   <rect x="130" y="52" width="32" height="112" rx="16" fill="url(#b)"/>
+   <path d="M54 68L146 148" stroke="url(#c)" stroke-width="32" stroke-linecap="round"/>
+   <path class="leaf" d="M30 24C46 18 62 30 58 50C42 52 28 42 30 24Z" fill="#b8d91a"/>
+   <path class="drop" d="M26 62C30 54 46 58 44 66C42 72 28 72 26 62Z" fill="#5bc0eb"/>
+  </svg>
+ </div>
+ <h1>Niko AI</h1>
+ <div class="spin" role="status" aria-label="Memuat"></div>
+</section>
+
+<section id="login" class="v">
+ <div class="logo" id="lg2"></div>
+ <div class="box">
+  <h2 style="margin:0;text-align:center">Masuk ke Niko AI</h2>
+  <p class="mut" style="margin:0">Masuk dengan akun Google agar chat Anda tersimpan pribadi.</p>
+  <input id="em" type="email" placeholder="Alamat Gmail" autocomplete="email">
+  <button class="btn" id="go">Lanjutkan</button>
+  <div class="mut">atau</div>
+  <button class="btn g" id="gg"><b style="color:#4285f4">G</b> Lanjutkan dengan Google</button>
+ </div>
+</section>
+
+<section id="app" class="v">
+ <div id="ban"></div>
+ <header><button class="ic" id="menu" aria-label="Buka menu" data-i="menu"></button></header>
+ <div id="msgs"><div class="empty" id="emp"><b style="font-size:20px;color:var(--fg)">Halo, saya Niko.</b><br>Silakan sampaikan kebutuhan Anda.</div></div>
+ <div id="bar">
+  <button id="plus" aria-label="Tambah" data-i="plus"></button>
+  <input id="in" placeholder="Tulis pesan" aria-label="Pesan">
+  <button id="mic" aria-label="Mikrofon" data-i="mic"></button>
+  <button class="s" id="snd" aria-label="Kirim" data-i="send"></button>
+ </div>
+</section>
+
+<div id="ov"></div>
+<aside id="side" aria-label="Menu">
+ <div class="t"><span id="ttl">SI NIKO</span><button class="ic" id="srch" aria-label="Cari" data-i="search"></button></div>
+ <button class="mi" data-t="Gambar: pembuatan dan galeri gambar"><i data-i="img"></i>GAMBAR</button>
+ <button class="mi" data-t="Sesuaikan: gaya Niko dan tampilan"><i data-i="sl"></i>SESUAIKAN</button>
+ <button class="mi" id="stor"><i data-i="st"></i>PENYIMPANAN</button>
+ <div id="q"><b id="qt"></b><div class="qb"><div id="qf"></div></div></div>
+ <button class="mi" id="ad1"><i data-i="ad"></i>NONTON IKLAN</button>
+ <div class="mut" style="margin-top:8px">Riwayat Chat</div>
+ <div id="hist"><p class="mut">Belum ada riwayat.</p></div>
+ <div class="b"><button class="new" id="nw"><span data-i="edit" style="display:inline-block;vertical-align:-5px;margin-right:6px"></span>Obrolan</button><button class="ic" id="prof" aria-label="Pengaturan" data-i="user"></button></div>
+</aside>
+
+<section id="settings" class="v">
+ <div class="hd"><button id="bk1" aria-label="Kembali" data-i="back"></button><span>Pengaturan</span></div>
+ <div class="grp" id="g1"></div><div class="grp" id="g2"></div><div class="grp" id="g3"></div>
+</section>
+
+<section id="adminp" class="v">
+ <div class="hd"><button id="bk2" aria-label="Kembali" data-i="back"></button><span>Admin Panel Niko</span></div>
+ <div class="grid" id="ag"></div>
+</section>
+
+<div id="sheet"><div id="sc"></div></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const fb=initializeApp({apiKey:"AIzaSyAf_2f_lglgqzDlchfOet1c8eaSVmeZUp8",authDomain:"niko-ai-a8043.firebaseapp.com",projectId:"niko-ai-a8043",storageBucket:"niko-ai-a8043.firebasestorage.app",messagingSenderId:"318909778455",appId:"1:318909778455:web:09e0b11939df0e85986a52"});
+const auth=getAuth(fb),db=getFirestore(fb);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sv=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={menu:sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),plus:sv('<path d="M12 5v14M5 12h14"/>'),mic:sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),send:sv('<path d="M12 19V5M6 11l6-6 6 6"/>'),search:sv('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),img:sv('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>'),sl:sv('<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>'),st:sv('<rect x="3" y="8" width="18" height="9" rx="3"/><path d="M7 12.5h5"/>'),ad:sv('<path d="M4 10v4h3l7 4V6l-7 4H4z"/><path d="M17.5 9.5a4 4 0 0 1 0 5"/>'),edit:sv('<path d="M12 20h8M16 4l4 4L8 20H4v-4L16 4z"/>'),user:sv('<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>'),back:sv('<path d="M19 12H5M11 6l-6 6 6 6"/>'),hist:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),code:sv('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>'),rf:sv('<path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/>'),sh:sv('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/>'),bk:sv('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'),gl:sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')};
+$$('[data-i]').forEach(e=>e.innerHTML=I[e.dataset.i]);
+function show(id){$$('.v').forEach(e=>e.classList.remove('on'));$('#'+id).classList.add('on')}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function sheet(h,btns){const s=$('#sc');s.innerHTML=h;(btns||[]).forEach(([l,f,c])=>{const b=document.createElement('button');b.className='btn '+(c||'');b.textContent=l;b.onclick=()=>{f&&f()};s.appendChild(b)});$('#sheet').classList.add('on')}
+function close(){$('#sheet').classList.remove('on')}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')close()};
+$('#lg2').innerHTML=$('#lg').innerHTML;
+setTimeout(()=>{sd=true;route()},7500);
+
+let user='Pengguna',gaya='Sopan dan tegas',used=0,bonus=0,ads=0,chats=[],cm=null,sd=false,au;
+function enter(n){user=n||'Pengguna';show('app')}
+$('#go').onclick=()=>{const v=$('#em').value.trim();if(!/^[^@\s]+@gmail\.com$/i.test(v))return toast('Masukkan alamat Gmail yang valid');enter(v.split('@')[0])};
+$('#gg').onclick=()=>sheet('<h3>Pilih akun</h3><p class="mut" style="text-align:left">Demo: daftar akun asli ditampilkan Google pada tahap berikutnya.</p>',[['Pengguna Demo (demo@gmail.com)',()=>{close();enter('Pengguna Demo')}],['Batal',close,'g']]);
+
+function q(){const t=600+bonus,l=Math.max(0,t-used),p=l/t*100;$('#qt').textContent=`Sisa kuota ${l} MB dari ${t} MB`;const f=$('#qf');f.style.width=p+'%';f.style.background=`hsl(${p*1.2},70%,45%)`}
+q();
+function open_(){$('#side').classList.add('on');$('#ov').classList.add('on')}
+function shut(){$('#side').classList.remove('on');$('#ov').classList.remove('on')}
+$('#menu').onclick=open_;$('#ov').onclick=shut;
+$$('#side [data-t]').forEach(b=>b.onclick=()=>toast(b.dataset.t+' (segera hadir)'));
+$('#stor').onclick=()=>{q();toast('Kuota dihitung dari ukuran riwayat chat')};
+function iklan(){if(bonus>=260)return toast('Batas bonus iklan hari ini sudah tercapai');const b=10+Math.floor(Math.random()*6);bonus=Math.min(260,bonus+b);ads++;q();save();toast(`Bonus +${b} MB (sementara, direset besok)`)}
+$('#ad1').onclick=iklan;
+$('#nw').onclick=()=>{cm=null;$('#msgs').innerHTML='';$('#msgs').appendChild($('#emp'));$('#emp').style.display='';shut()};
+$('#plus').onclick=()=>toast('Lampiran segera hadir');$('#mic').onclick=()=>toast('Suara segera hadir');$('#srch').onclick=()=>toast('Pencarian chat segera hadir');
+
+const blocked=['kopi'];
+function jawab(t){const s=t.toLowerCase();
+ if(blocked.some(w=>s.includes(w)))return'Maaf, saya tidak dapat membahas hal itu.';
+ if(/menyerah|bunuh diri|mengakhiri hidup|menyakiti diri/.test(s))return'Perasaan Anda penting. Tolong hubungi orang terdekat atau layanan darurat setempat sekarang. Saya di sini menemani Anda.';
+ if(/\b(halo|hai|hallo)\b/.test(s))return'Halo! Saya Niko. Ada yang bisa saya bantu hari ini?';
+ if(/tujuan/.test(s))return'Saya dibuat untuk membantu Anda belajar, berkarya, mencari informasi, dan menjadi teman bercerita.';
+ if(/(siapa).*(buat|bikin|kembang)/.test(s))return'Saya dibuat oleh mca.';
+ if(/siapa (kamu|anda)/.test(s))return'Saya Niko AI, asisten yang siap menemani Anda.';
+ if(/sedih/.test(s))return'Saya turut prihatin. Mau ceritakan apa yang terjadi?';
+ if(/capek|lelah/.test(s))return'Terima kasih sudah bertahan. Istirahat sejenak itu wajar.';
+ if(/stres|stress/.test(s))return'Mari kita urai pelan-pelan. Apa yang paling membebani Anda sekarang?';
+ if(/curhat/.test(s))return'Silakan. Saya mendengarkan, ceritakan dengan tenang.';
+ if(/terima kasih|makasih/.test(s))return'Sama-sama. Senang bisa membantu.';
+ if(/promt|prompt|coding/.test(s))return'Siap, ini promt untuk animasinya.\n```Promt\nBuatkan animasi logo huruf N hijau-biru yang berputar 3D satu kali, bercahaya lembut, lalu daun dan tetesan air memantul kecil. Durasi 6 detik, latar biru tua.\n```\nSilakan salin dan gunakan.';
+ return'Mode demo: jawaban AI sungguhan tersambung pada tahap berikutnya.'}
+function add(c,t){$('#emp').style.display='none';t.split('```').forEach((p,i)=>{if(i%2){const n=p.indexOf('\n'),lang=p.slice(0,n).trim(),code=p.slice(n+1).trim();const w=document.createElement('div');w.className='code';const h=document.createElement('div');h.className='ch';const l=document.createElement('span');l.textContent=lang||'Kode';const b=document.createElement('button');b.textContent='Salin';b.onclick=()=>{const ok=()=>{b.textContent='Tersalin';setTimeout(()=>b.textContent='Salin',1500)};navigator.clipboard?navigator.clipboard.writeText(code).then(ok,()=>toast('Tekan lama teks untuk menyalin')):toast('Tekan lama teks untuk menyalin')};h.append(l,b);const pre=document.createElement('pre');pre.textContent=code;w.append(h,pre);$('#msgs').appendChild(w)}else if(p.trim()){const d=document.createElement('div');d.className='m '+c;d.textContent=p.trim();$('#msgs').appendChild(d)}});$('#msgs').scrollTop=1e9}
+function kirim(){const v=$('#in').value.trim();if(!v)return;if(600+bonus-used<=0)return toast('Kuota habis. Tonton iklan untuk bonus.');$('#in').value='';add('u',v);used+=2;q();cm=cm||{t:v.slice(0,28),m:[],u:0};cm.u+=2;cm.m.push(['u',v]);
+ 
+ setTimeout(()=>{const a=jawab(v);add('n',a);cm.m.push(['n',a]);if(!chats.includes(cm))chats.unshift(cm);renderHist();save()},500)}
+$('#snd').onclick=kirim;$('#in').onkeydown=e=>{if(e.key==='Enter')kirim()};
+
+const G=[[['Akun',user=>user],['Ganti akun'],['Nonton iklan']],[['Penggunaan dan batasan'],['Notifikasi'],['Penyimpanan'],['Riwayat'],['Pusat privasi'],['Tampilan'],['Nama panggilan'],['Bahasa']],[['Bahasa jawab Niko'],['Keselamatan'],['Keluar']]];
+function setl(){G.forEach((g,i)=>{$('#g'+(i+1)).innerHTML='';g.forEach(([n,f])=>{const b=document.createElement('button');b.className='row';b.innerHTML=n+(f?`<small>${f(user)}</small>`:n==='Bahasa jawab Niko'?`<small>${gaya}</small>`:'');b.onclick=()=>aksi(n);$('#g'+(i+1)).appendChild(b)})})}
+const gayaL=['Sopan dan tegas','Santai','Gaul','Formal','Singkat','Hangat','Lucu'];
+function aksi(n){
+ if(n==='Nonton iklan')return iklan();
+ if(n==='Penyimpanan'){q();return toast($('#qt').textContent)}
+ if(n==='Keluar')return sheet('<h3>Keluar dari Niko?</h3>',[['Keluar',()=>{close();signOut(auth)}],['Batal',close,'g']]);
+ if(n==='Ganti akun')return sheet('<h3>Ganti akun</h3><p class="mut">Anda akan keluar, lalu memilih akun Google lain.</p>',[['Lanjut',()=>{close();signOut(auth)}],['Batal',close,'g']]);
+ if(n==='Tampilan'){const d=document.documentElement;const dk=getComputedStyle(d).getPropertyValue('--bg').trim()!=='#fff';d.dataset.theme=dk?'light':'dark';return toast(dk?'Tema terang':'Tema gelap')}
+ if(n==='Bahasa jawab Niko')return sheet('<h3>Bahasa jawab Niko</h3>',gayaL.map(x=>[(x===gaya?'✓ ':'')+x,()=>{gaya=x;close();setl();save();toast('Gaya: '+x)},'g']));
+ if(n==='Pusat privasi')return sheet('<h3>Pusat privasi</h3><p>Niko hanya menerima nama, email, dan foto dari akun Google Anda. Sandi Google tidak pernah dilihat Niko. Setiap pengguna memiliki data chat sendiri yang tidak dapat dilihat orang lain. Anda dapat menghapus riwayat kapan saja untuk memulihkan kuota.</p>',[['Mengerti',close]]);
+ if(n==='Keselamatan')return sheet('<h3>Keselamatan</h3><p>Jika Anda merasa sangat sedih atau dalam bahaya, Niko akan menyarankan Anda menghubungi orang terdekat atau layanan darurat setempat.</p>',[['Mengerti',close]]);
+ toast(n+' segera hadir')}
+$('#prof').onclick=()=>{shut();setl();show('settings')};$('#bk1').onclick=()=>show('app');
+
+let tm;const T=$('#ttl');
+T.onpointerdown=()=>{tm=setTimeout(()=>{shut();gate()},1300)};['onpointerup','onpointerleave','onpointercancel'].forEach(e=>T[e]=()=>clearTimeout(tm));
+function gate(){sheet('<h3>Akses pemilik</h3><input id="kd" maxlength="16" placeholder="Kode 16 karakter" autocomplete="off"><input id="sd" type="password" placeholder="Kata sandi" autocomplete="off"><p class="mut" style="margin:0">Mode demo: pemeriksaan sungguhan dilakukan di server pada tahap berikutnya.</p>',[['Masuk',()=>{const k=$('#kd').value,s=$('#sd').value;if(k.length!==16||!s)return toast('Kode atau sandi belum benar');close();adm()}],['Batal',close,'g']])}
+const A=[['hist','Riwayat'],['code','Buat kode'],['rf','Respwan'],['sh','Tambah peraturan Niko'],['bk','Tambah info/pengetahuan'],['gl','Tambah pengetahuan otomatis lewat internet']];
+function adm(){show('adminp');$('#ag').innerHTML='';A.forEach(([i,n])=>{const b=document.createElement('button');b.className='ab';b.innerHTML=`<i>${I[i]}</i>${n}`;b.onclick=()=>admAksi(n);$('#ag').appendChild(b)})}
+$('#bk2').onclick=()=>show('app');
+async function respwan(){const b=$('#ban');b.classList.add('on');for(let i=8;i>0;i--){b.textContent=`Niko sedang diperbarui, kembali dalam ${i} detik`;await sleep(1000)}b.textContent='Selesai. Niko sudah aktif lagi.';await sleep(1800);b.classList.remove('on')}
+async function web(){const t=$('#tp').value.trim();if(!t)return toast('Tulis topik dulu');sheet(`<h3>Mencari: ${t.replace(/</g,'&lt;')}</h3><div class="pg"><div id="pb"></div></div><p class="mut" id="ps">Mencari informasi...</p>`);for(let i=1;i<=10;i++){await sleep(400);$('#pb').style.width=i*10+'%'}$('#ps').textContent='Selesai. Simpan hasilnya ke pengetahuan Niko?';const s=$('#sc');[['Simpan',()=>{close();toast('Tersimpan. Tekan Respwan agar aktif.')}],['Buang',close,'g']].forEach(([l,f,c])=>{const b=document.createElement('button');b.className='btn '+(c||'');b.textContent=l;b.onclick=f;s.appendChild(b)})}
+function admAksi(n){
+ if(n==='Respwan')return respwan().then(()=>show('app'));
+ if(n==='Tambah pengetahuan otomatis lewat internet')return sheet('<h3>Pengetahuan otomatis</h3><input id="tp" placeholder="Topik, misalnya sejarah Indonesia">',[['Cari',web],['Batal',close,'g']]);
+ if(n==='Tambah peraturan Niko')return sheet('<h3>Tambah peraturan</h3><input id="rl" placeholder="Kata atau topik yang dilarang">',[['Simpan',()=>{const v=$('#rl').value.trim().toLowerCase();if(v){blocked.push(v);toast('Aturan dicatat. Tekan Respwan agar aktif.')}close()}]]);
+ if(n==='Tambah info/pengetahuan')return sheet('<h3>Tambah pengetahuan</h3><input placeholder="Tulis informasi dengan kata Anda">',[['Simpan',()=>{close();toast('Dicatat. Tekan Respwan agar aktif.')}]]);
+ toast(n+' segera hadir')}
+const prov=new GoogleAuthProvider();
+async function masuk(hint){try{prov.setCustomParameters(hint?{login_hint:hint}:{prompt:'select_account'});await signInWithPopup(auth,prov)}catch(e){toast(e.code==='auth/popup-closed-by-user'?'Masuk dibatalkan':'Gagal masuk ('+(e.code||'coba lagi')+')')}}
+$('#gg').onclick=()=>masuk();
+$('#go').onclick=()=>{const v=$('#em').value.trim();if(!/^[^@\s]+@gmail\.com$/i.test(v))return toast('Masukkan alamat Gmail yang valid');masuk(v)};
+const uref=u=>doc(db,'users',u.uid);
+async function load(u){try{const s=await getDoc(uref(u));if(s.exists()){const d=s.data();used=d.used||0;bonus=d.bonus||0;ads=d.ads||0;gaya=d.gaya||gaya;chats=JSON.parse(d.chats||'[]')}else{used=0;bonus=0;ads=0;chats=[];await setDoc(uref(u),{used:0,bonus:0,ads:0,gaya,chats:'[]',dibuat:Date.now()})}}catch(e){toast('Data belum bisa dimuat')}q()}
+function save(){if(!au)return;setDoc(uref(au),{used,bonus,ads,gaya,chats:JSON.stringify(chats),diubah:Date.now()},{merge:true}).catch(()=>toast('Gagal menyimpan'))}
+function renderHist(){const h=$('#hist');h.innerHTML=chats.length?'':'<p class="mut">Belum ada riwayat.</p>';chats.forEach(c=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0';const b=document.createElement('button');b.textContent=c.t;b.style.cssText='text-align:left;flex:1;color:#cfc8c5';b.onclick=()=>{cm=c;$('#msgs').innerHTML='';c.m.forEach(([k,t])=>add(k,t));shut()};const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Hapus chat');x.style.cssText='font-size:22px;color:#cfc8c5';x.onclick=()=>{chats=chats.filter(k=>k!==c);used=Math.max(0,used-(c.u||0));if(cm===c){cm=null;$('#msgs').innerHTML='';$('#msgs').appendChild($('#emp'));$('#emp').style.display=''}q();renderHist();save();toast('Chat dihapus, kuota pulih')};r.append(b,x);h.appendChild(r)})}
+function route(){if(!sd||au===undefined)return;if(au){user=au.displayName||au.email.split('@')[0];show('app')}else{cm=null;chats=[];renderHist();$('#msgs').innerHTML='';$('#msgs').appendChild($('#emp'));$('#emp').style.display='';show('login')}}
+onAuthStateChanged(auth,async u=>{au=u;if(u)await load(u);renderHist();route()});
+</script>
+</body>
+</html>
